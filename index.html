@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome – Chase Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --chase-blue: #0077c8;
+            --chase-dark: #005eb8;
+            --chase-green: #2e7d32;
+            --light-gray: #f8f9fa;
+            --border: #e0e0e0;
+            --text: #1a1a1a;
+            --text-light: #555;
+            --pending: #ff9800;
+            --completed-bg: #e8f5e8;
+            --card-bg: #f9fbfd;
+            --overlay: rgba(0,0,0,0.6);
+            --zelle-purple: #6e2a8f;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #fff; color: var(--text); line-height: 1.6; }
+
+        /* Header */
+        header {
+            background: #fff; border-bottom: 1px solid var(--border); font-size: 14px;
+        }
+        .top-bar {
+            max-width: 1200px; margin: auto; padding: 12px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .top-bar a { color: #666; margin: 0 12px; text-decoration: none; }
+        .top-bar a:hover { text-decoration: underline; }
+        .main-nav {
+            max-width: 1200px; margin: auto; padding: 8px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo img {
+            height: 64px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+            transition: transform 0.3s ease;
+        }
+        .logo img:hover { transform: scale(1.08); }
+        nav { display: flex; gap: 28px; font-weight: 500; }
+        nav a { color: var(--text); text-decoration: none; }
+        nav a:hover { text-decoration: underline; }
+
+        /* Hero Welcome */
+        .welcome-hero {
+            background: linear-gradient(135deg, #005eb8 0%, #0077c8 100%);
+            color: white; padding: 100px 20px 80px; text-align: center;
+        }
+        .welcome-hero h1 {
+            font-size: 44px; font-weight: 700; margin-bottom: 12px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        .welcome-hero p {
+            font-size: 19px; max-width: 700px; margin: 0 auto;
+            opacity: 0.95; animation: fadeInDown 0.8s ease-out 0.2s both;
+        }
+
+        /* Progress Card */
+        .progress-card {
+            max-width: 700px; margin: -60px auto 40px; padding: 40px;
+            background: white; border-radius: 20px; box-shadow: 0 16px 50px rgba(0,0,0,0.12);
+            position: relative; z-index: 10; border: 1px solid var(--border);
+        }
+        .progress-card h2 {
+            font-size: 28px; text-align: center; margin-bottom: 32px; color: var(--text);
+        }
+
+        /* Progress Steps */
+        .steps {
+            display: flex; justify-content: space-between; position: relative;
+            margin: 40px 0;
+        }
+        .steps::before {
+            content: ''; position: absolute; top: 50%; left: 0; right: 0;
+            height: 4px; background: #e0e0e0; z-index: 1; border-radius: 2px;
+        }
+        .step {
+            flex: 1; text-align: center; position: relative; z-index: 2;
+        }
+        .step-circle {
+            width: 60px; height: 60px; margin: 0 auto 16px;
+            background: #fff; border: 4px solid #ccc; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: bold; color: #999;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        .step.completed .step-circle {
+            background: var(--chase-green); border-color: var(--chase-green); color: white;
+            animation: popIn 0.6s ease-out;
+        }
+        .step.pending .step-circle {
+            background: white; border-color: var(--pending); color: var(--pending);
+            animation: pulsePending 1.8s infinite;
+        }
+        .step-label {
+            font-weight: 600; font-size: 15px; color: #666;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        .step.completed .step-label { color: var(--chase-green); }
+
+        .progress-fill {
+            position: absolute; top: 50%; left: 0; height: 4px;
+            background: var(--chase-green); z-index: 1; border-radius: 2px;
+            width: 75%; transform: translateY(-50%); transition: width 1.2s ease;
+            animation: fillProgress 1.5s ease-out 0.5s both;
+        }
+
+        .checkmark {
+            width: 28px; height: 28px; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0); opacity: 0;
+        }
+        .step.completed .checkmark {
+            transform: translate(-50%, -50%) scale(1); opacity: 1;
+            animation: checkPop 0.5s ease-out 0.3s both;
+        }
+
+        .status-message {
+            text-align: center; margin-top: 32px; padding: 20px;
+            background: var(--completed-bg); border-radius: 12px; font-size: 17px;
+            color: var(--chase-green); font-weight: 600;
+            animation: fadeIn 1s ease-out 1.8s both;
+        }
+
+        /* ZELLE PAYMENT SECTION */
+        .zelle-card {
+            max-width: 700px; margin: 40px auto 80px; padding: 40px;
+            background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+        .zelle-card h2 {
+            font-size: 26px; margin-bottom: 16px; color: var(--text);
+        }
+        .zelle-card .subtitle {
+            color: var(--text-light); font-size: 16px; margin-bottom: 32px;
+        }
+        .amount-due {
+            font-size: 36px; font-weight: 700; color: var(--chase-blue);
+            margin: 24px 0; animation: fadeIn 0.8s ease-out 1s both;
+        }
+        .btn-zelle {
+            background: var(--chase-green); color: white; padding: 16px 40px;
+            border: none; border-radius: 12px; font-size: 18px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+            animation: fadeInUp 0.8s ease-out 1.4s both;
+        }
+        .btn-zelle:hover {
+            background: #1b5e20; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46,125,50,0.3);
+        }
+
+        /* ZELLE MODAL WITH LOGO */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content {
+            background: white; width: 90%; max-width: 500px; border-radius: 20px;
+            padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            transform: scale(0.8); opacity: 0; transition: all 0.4s ease;
+            position: relative;
+        }
+        .modal-overlay.show .modal-content {
+            transform: scale(1); opacity: 1;
+        }
+        .modal-header {
+            text-align: center; margin-bottom: 24px;
+        }
+        .zelle-logo {
+            height: 48px; width: auto; margin-bottom: 16px;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        .zelle-logo:hover {
+            transform: scale(1.05);
+        }
+        .modal-header h3 {
+            font-size: 24px; color: var(--zelle-purple); margin-bottom: 8px;
+        }
+        .modal-header p {
+            color: var(--text-light); font-size: 15px;
+        }
+        .zelle-info {
+            background: #f8f9fa; padding: 20px; border-radius: 12px;
+            margin: 20px 0; text-align: left;
+            font-family: monospace; font-size: 16px;
+        }
+        .zelle-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px dashed #ddd;
+        }
+        .zelle-row:last-child { border-bottom: none; }
+        .zelle-label { font-weight: 600; color: var(--text); }
+        .zelle-value { color: var(--chase-blue); word-break: break-all; }
+        .copy-btn {
+            background: var(--chase-blue); color: white; border: none;
+            padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+            margin-left: 10px; transition: 0.2s;
+        }
+        .copy-btn:hover { background: var(--chase-dark); }
+        .modal-footer {
+            text-align: center; margin-top: 24px; font-size: 14px; color: #666;
+        }
+        .close-modal {
+            position: absolute; top: 16px; right: 16px; background: none;
+            border: none; font-size: 24px; color: #aaa; cursor: pointer;
+        }
+        .close-modal:hover { color: #000; }
+
+        /* Footer */
+        footer {
+            background: #f5f5f5; padding: 40px 20px; text-align: center; font-size: 13px; color: #666;
+        }
+        footer a { color: var(--chase-blue); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes checkPop { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+        @keyframes pulsePending { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,152,0,0.4); } 70% { box-shadow: 0 0 0 16px rgba(255,152,0,0); } }
+        @keyframes fillProgress { from { width: 0; } to { width: 75%; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .welcome-hero { padding: 80px 20px; }
+            .welcome-hero h1 { font-size: 32px; }
+            .progress-card, .zelle-card { margin: 20px; padding: 30px 20px; }
+            .steps { flex-direction: column; gap: 30px; }
+            .steps::before, .progress-fill { display: none; }
+            .amount-due { font-size: 30px; }
+            .modal-content { padding: 30px 20px; }
+            .zelle-logo { height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="top-bar">
+            <div>
+                <a href="index.html">Personal</a>
+                <a href="#">Business</a>
+                <a href="#">Commercial</a>
+            </div>
+            <div>
+                <a href="#">Customer Service</a>
+                <a href="#">Español</a>
+                <a href="#">Search</a>
+            </div>
+        </div>
+        <div class="main-nav">
+            <a href="index.html" class="logo">
+                <img src="https://i.postimg.cc/85C6FX9p/images-removebg-preview-1.png" alt="Chase Logo">
+            </a>
+            <nav>
+                <a href="#">Checking</a>
+                <a href="#">Savings</a>
+                <a href="#">Credit Cards</a>
+                <a href="#">Home Loans</a>
+                <a href="#">Investing</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Welcome Hero -->
+    <section class="welcome-hero">
+        <h1>Welcome, George Gurusaransingh</h1>
+        <p>Your account verification is in progress. Below is the current status of your compliance review.</p>
+    </section>
+
+    <!-- Progress Card -->
+    <div class="progress-card">
+        <h2>Verification Status</h2>
+
+        <div class="steps">
+            <div class="progress-fill"></div>
+
+            <div class="step completed">
+                <div class="step-circle">
+                    <svg class="checkmark" viewBox="0 0 52 52">
+                        <path fill="none" stroke="#fff" stroke-width="6" d="M14 27 l8 8 16-16"/>
+                    </svg>
+                </div>
+                <div class="step-label">First Verification</div>
+            </div>
+
+            <div class="step completed">
+                <div class="step-circle">
+                    <svg class="checkmark" viewBox="0 0 52 52">
+                        <path fill="none" stroke="#fff" stroke-width="6" d="M14 27 l8 8 16-16"/>
+                    </svg>
+                </div>
+                <div class="step-label">Second Verification</div>
+            </div>
+
+            <div class="step completed">
+                <div class="step-circle">
+                    <svg class="checkmark" viewBox="0 0 52 52">
+                        <path fill="none" stroke="#fff" stroke-width="6" d="M14 27 l8 8 16-16"/>
+                    </svg>
+                </div>
+                <div class="step-label">Third Verification</div>
+            </div>
+
+            <div class="step pending">
+                <div class="step-circle">
+                    <svg width="28" height="28" viewBox="0 0 38 38" style="animation: spin 1.5s linear infinite;">
+                        <circle cx="19" cy="19" r="16" fill="none" stroke="#ff9800" stroke-width="3" stroke-dasharray="80" stroke-dashoffset="60"/>
+                    </svg>
+                </div>
+                <div class="step-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="status-message">
+            Final approval is in progress. You will receive an email notification within 1–2 hours.
+        </div>
+    </div>
+
+    <!-- ZELLE PAYMENT SECTION -->
+    <div class="zelle-card">
+        <h2>Complete Payment via Zelle</h2>
+        <p class="subtitle">Send $1,550.00 to release your funds instantly.</p>
+        
+        <div class="amount-due">$1,550.00</div>
+
+        <button class="btn-zelle" onclick="openZelleModal()">
+            View Payment Information
+        </button>
+
+        <p style="margin-top: 20px; font-size: 15px; color: #666;">
+            Funds will be available in <strong>2–3 banking hours</strong> after payment.
+        </p>
+    </div>
+
+    <!-- ZELLE MODAL WITH LOGO & UPDATED INFO -->
+    <div class="modal-overlay" id="zelleModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeZelleModal()">×</button>
+            <div class="modal-header">
+                <img src="https://i.postimg.cc/HLq8s0Xr/Zelle-logo-svg-removebg-preview.png" alt="Zelle Logo" class="zelle-logo">
+                <h3>Send Payment via Zelle</h3>
+                <p>Use your banking app to send the exact amount below.</p>
+            </div>
+
+            <div class="zelle-info">
+                <div class="zelle-row">
+                    <span class="zelle-label">Amount:</span>
+                    <span class="zelle-value">$1,550.00</span>
+                </div>
+                <div class="zelle-row">
+                    <span class="zelle-label">Name:</span>
+                    <span class="zelle-value">Margarita Garcia</span>
+                    <button class="copy-btn" onclick="copyText('Margarita Garcia')">Copy</button>
+                </div>
+                <div class="zelle-row">
+                    <span class="zelle-label">Email:</span>
+                    <span class="zelle-value">margaritagarcia4949@gmail.com</span>
+                    <button class="copy-btn" onclick="copyText('margaritagarcia4949@gmail.com')">Copy</button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <p>After sending, return here and refresh. Your funds will be released shortly.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 JPMorgan Chase & Co. All rights reserved.</p>
+        <p><a href="#">Privacy</a> • <a href="#">Security</a> • <a href="#">Terms of Use</a></p>
+    </footer>
+
+    <!-- MODAL & COPY SCRIPT -->
+    <script>
+        function openZelleModal() {
+            document.getElementById('zelleModal').classList.add('show');
+        }
+
+        function closeZelleModal() {
+            document.getElementById('zelleModal').classList.remove('show');
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied: ' + text);
+            }).catch(() => {
+                alert('Copy failed. Please select and copy manually.');
+            });
+        }
+
+        // Close on outside click
+        window.onclick = function(e) {
+            const modal = document.getElementById('zelleModal');
+            if (e.target === modal) {
+                closeZelleModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
